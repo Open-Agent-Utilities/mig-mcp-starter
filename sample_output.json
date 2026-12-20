@@ -1,0 +1,127 @@
+{
+  "as_of_utc": "2026-12-20T10:16:16+00:00",
+  "last_refresh_utc": "2026-12-20T10:02:48+00:00",
+  "signal_type_filter": "all",
+  "count": 3,
+  "cohort_stats": {
+    "tracked_red_flag_8k_count": 31,
+    "friday_after_close_8k_count": 31,
+    "tracked_open_market_buys": 18,
+    "multi_insider_cluster_buys": 0,
+    "note": "Observed counts in MIG tracked EDGAR archive (non-10b5-1 filtered)."
+  },
+  "signals": [
+    {
+      "id": "8k:0001193125-26-503413",
+      "signal_type": "red_flag_8k",
+      "ticker": "SLTE",
+      "cik": "0001680581",
+      "company_name": "Fulcrum Therapeutics, Inc.",
+      "form": "8-K",
+      "filed_date": "2026-12-18",
+      "accepted_utc": "2026-12-18T17:08:15-05:00",
+      "friday_after_close": true,
+      "severity": "high",
+      "score": 100,
+      "headline": "Auditor resignation or dismissal, Officer/director departure (Item 5.02) [Friday after-close]",
+      "details": {
+        "items": [
+          {
+            "item": "4.01",
+            "tag": "auditor_change",
+            "label": "Auditor resignation or dismissal",
+            "severity": "high"
+          },
+          {
+            "item": "5.02",
+            "tag": "executive_change",
+            "label": "Officer/director departure (Item 5.02)",
+            "severity": "medium"
+          }
+        ],
+        "all_items": [
+          "1.01",
+          "2.01",
+          "2.02",
+          "3.02",
+          "3.03",
+          "4.01",
+          "5.01",
+          "5.02",
+          "5.03",
+          "5.05",
+          "7.01",
+          "9.01"
+        ],
+        "friday_after_close": true,
+        "summary_excerpt": "Filed:  2026-12-18  AccNo:  0001193125-26-503413  Size:  4 MB\n Item 1.01: Entry into a Material Definitive Agreement\n Item 2.01: Completion of Acquisition or Disposition of Assets\n Item 2.02: Results of Operations and Financial Condition\n Item 3.02: Unregistered Sales of Equity S"
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1680581/000119312526503413/0001193125-26-503413-index.htm"
+    },
+    {
+      "id": "f4:0000027904:0001067983:2026-12-16:P:740290:79.4",
+      "signal_type": "insider_buy",
+      "ticker": "DAL",
+      "cik": "0000027904",
+      "company_name": "DELTA AIR LINES, INC.",
+      "form": "4",
+      "filed_date": "2026-12-16",
+      "accepted_utc": "2026-12-18T20:54:04-05:00",
+      "friday_after_close": false,
+      "severity": "high",
+      "score": 50,
+      "headline": "BERKSHIRE HATHAWAY INC (10% Owner) bought $58,775,547 open-market",
+      "details": {
+        "owner_name": "BERKSHIRE HATHAWAY INC",
+        "owner_role": "10% Owner",
+        "shares": 740290.0,
+        "price": 79.3953,
+        "usd_value": 58775546.64,
+        "stake_bump_pct": null,
+        "cluster_insiders_14d": 1,
+        "is_10b5_1": false,
+        "tx_date": "2026-12-16"
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526503585/ownership.xml"
+    },
+    {
+      "id": "8k:0001683168-26-009672",
+      "signal_type": "red_flag_8k",
+      "ticker": "YHNAF",
+      "cik": "0002020987",
+      "company_name": "YHN Acquisition I Ltd",
+      "form": "8-K",
+      "filed_date": "2026-12-18",
+      "accepted_utc": "2026-12-18T17:00:44-05:00",
+      "friday_after_close": true,
+      "severity": "high",
+      "score": 100,
+      "headline": "Termination of a material definitive agreement, Notice of delisting or failure to satisfy listing rule [Friday after-close]",
+      "details": {
+        "items": [
+          {
+            "item": "1.02",
+            "tag": "contract_terminated",
+            "label": "Termination of a material definitive agreement",
+            "severity": "medium"
+          },
+          {
+            "item": "3.01",
+            "tag": "delisting_notice",
+            "label": "Notice of delisting or failure to satisfy listing rule",
+            "severity": "high"
+          }
+        ],
+        "all_items": [
+          "1.02",
+          "3.01",
+          "8.01"
+        ],
+        "friday_after_close": true,
+        "summary_excerpt": "Filed:  2026-12-18  AccNo:  0001683168-26-009672  Size:  266 KB\n Item 1.02: Termination of a Material Definitive Agreement\n Item 3.01: Notice of Delisting or Failure to Satisfy a Continued Listing Rule or Standard; Transfer of Listing\n Item 8.01: Other Events"
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/2020987/000168316826009672/0001683168-26-009672-index.htm"
+    }
+  ],
+  "disclaimer": "Informational SEC data and computed signals only, not investment advice."
+}
