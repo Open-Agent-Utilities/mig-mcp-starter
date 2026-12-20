@@ -41,6 +41,15 @@ python example.py
 
 Optional: set `OPEN_AGENTS_API_KEY` in your environment to use a paid or self-serve Bearer key for higher limits and account-scoped tools.
 
+## 4. n8n Workflow (Ready to Import)
+
+Import [`n8n/mig-morning-sec-alpha-digest.json`](n8n/mig-morning-sec-alpha-digest.json) into n8n (**Workflows -> Import from File**) to post a weekday morning SEC Alpha Tape digest to Slack:
+
+1. Runs Monday through Friday at 07:30.
+2. Calls `mig_alpha_tape` on `https://market-insight-global.com/mcp` (keyless trial works out of the box; 15 calls/IP/UTC-day).
+3. Formats cohort stats, top open-market Form 4 insider buys and 8-K structural red flags, scores, and direct SEC EDGAR links, then posts to Slack when signals are found.
+4. For higher volume, mint a free Bearer key via `POST https://market-insight-global.com/keys/self-serve` and add an `Authorization: Bearer YOUR_KEY` header in the HTTP Request node.
+
 ## Verified Live Output (2026-12-20)
 
 Captured live from `mig_alpha_tape` via `python example.py` (full payload in [`sample_output.json`](sample_output.json)):
@@ -118,3 +127,4 @@ Captured live from `mig_alpha_tape` via `python example.py` (full payload in [`s
 - `.cursor/mcp.json` - Cursor Streamable HTTP MCP configuration
 - `example.py` - Minimal Python `httpx` client for `https://market-insight-global.com/mcp`
 - `sample_output.json` - Full live JSON response captured on 2026-12-20
+- `n8n/mig-morning-sec-alpha-digest.json` - Ready-to-import n8n weekday morning SEC Alpha digest workflow

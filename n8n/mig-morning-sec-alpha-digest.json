@@ -1,0 +1,237 @@
+{
+  "name": "MIG Weekday Morning SEC Alpha Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## MIG Weekday Morning SEC Alpha Digest\n\nPulls the live daily SEC Alpha Tape from Market Insight Global (`mig_alpha_tape`) every weekday morning: non-10b5-1 open-market Form 4 insider buys and 8-K structural red flags (auditor changes, Friday after-close filings, officer departures), then posts a compact digest to Slack.\n\n### 1-Minute Setup\n1. Import this workflow into n8n.\n2. **Keyless trial works immediately:** `https://market-insight-global.com/mcp` gives 15 free calls per IP per UTC day with no API key.\n3. **Higher volume (optional):** Mint a free Bearer key with `POST https://market-insight-global.com/keys/self-serve` (or use a paid key) and add header `Authorization: Bearer YOUR_KEY` in the **Fetch SEC Alpha Tape (MIG)** node.\n4. Optional: adjust `min_score`, `signal_type` (`all`, `insider_buy`, `red_flag_8k`), or `limit` in the HTTP Request JSON body.\n5. Connect your Slack credential in **Post SEC Digest to Slack** and pick your `#sec-alpha-digest` channel.",
+        "height": 360,
+        "width": 440,
+        "color": 4
+      },
+      "id": "mig-sticky-overview",
+      "name": "Overview and Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Pipeline Flow\n1. **Weekday Morning Schedule** fires Monday through Friday at 07:30.\n2. **Fetch SEC Alpha Tape (MIG)** calls `mig_alpha_tape` over Streamable HTTP `/mcp`.\n3. **Format Morning SEC Digest** extracts cohort stats, top signals, scores, and direct SEC EDGAR filing URLs.\n4. **Signals Found?** posts to Slack only when at least one qualifying signal is returned.",
+        "height": 180,
+        "width": 680,
+        "color": 6
+      },
+      "id": "mig-sticky-flow",
+      "name": "Workflow Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "triggerAtHour": 7,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "mig-schedule",
+      "name": "Weekday Morning Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        40,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://market-insight-global.com/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'mig_alpha_tape', arguments: { signal_type: 'all', min_score: 50, limit: 10 } } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "mig-http",
+      "name": "Fetch SEC Alpha Tape (MIG)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rpc = $input.first().json;\nconst rawText = rpc?.result?.content?.[0]?.text || '{}';\nconst tape = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;\n\nconst signals = Array.isArray(tape.signals) ? tape.signals : [];\nconst stats = tape.cohort_stats || {};\nconst asOf = tape.as_of_utc || new Date().toISOString();\n\nconst header = [\n  '*MIG Morning SEC Alpha Digest* (as of ' + asOf + ')',\n  'Tracked archive: ' + (stats.tracked_red_flag_8k_count ?? 0) + ' red-flag 8-Ks (' + (stats.friday_after_close_8k_count ?? 0) + ' Friday after-close) | ' + (stats.tracked_open_market_buys ?? 0) + ' open-market Form 4 buys'\n];\n\nconst rows = signals.slice(0, 10).map((s, idx) => {\n  const ticker = s.ticker || s.cik || 'N/A';\n  const company = s.company_name || 'Unknown issuer';\n  const score = s.score ?? 0;\n  const form = s.form || s.signal_type || 'SEC';\n  const headline = s.headline || 'Signal detected';\n  const url = s.filing_url ? (' <' + s.filing_url + '|EDGAR>') : '';\n  return (idx + 1) + '. *' + ticker + '* (' + company + ') | ' + form + ' | Score ' + score + '/100: ' + headline + url;\n});\n\nreturn [{\n  json: {\n    as_of_utc: asOf,\n    signal_count: signals.length,\n    has_signals: signals.length > 0,\n    cohort_stats: stats,\n    slack_text: [...header, '', ...rows].join('\\n')\n  }\n}];"
+      },
+      "id": "mig-code",
+      "name": "Format Morning SEC Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "mig-cond-signals",
+              "leftValue": "={{ $json.has_signals }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "mig-if",
+      "name": "Signals Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        820,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#sec-alpha-digest",
+          "mode": "name"
+        },
+        "text": "={{ $json.slack_text }}",
+        "otherOptions": {}
+      },
+      "id": "mig-slack",
+      "name": "Post SEC Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1080,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Weekday Morning Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch SEC Alpha Tape (MIG)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SEC Alpha Tape (MIG)": {
+      "main": [
+        [
+          {
+            "node": "Format Morning SEC Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Morning SEC Digest": {
+      "main": [
+        [
+          {
+            "node": "Signals Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signals Found?": {
+      "main": [
+        [
+          {
+            "node": "Post SEC Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "finance"
+    },
+    {
+      "name": "sec-edgar"
+    },
+    {
+      "name": "markets"
+    },
+    {
+      "name": "slack"
+    }
+  ]
+}
